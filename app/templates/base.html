@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>{% block title %}SmartReco{% endblock %}</title>
+    <link rel="stylesheet" href="{{ url_for('static', path='styles.css') }}">
+</head>
+<body data-authenticated="{{ 'true' if current_user else 'false' }}" data-product-id="{{ tracking_product_id|default('') }}" data-search-query="{{ search_query|default('') }}">
+<header class="topbar"><nav class="shell nav">
+    <a class="brand" href="{{ url_for('home') }}">SmartReco</a>
+    <div class="nav-links">
+        {% if current_user %}
+            {% if current_user.role == 'admin' %}<a href="{{ url_for('admin_dashboard') }}">Admin</a><a href="{{ url_for('admin_products') }}">Catalog</a><a href="{{ url_for('admin_events') }}">Activity</a><a href="{{ url_for('admin_recommendations') }}">Recommendations</a>{% endif %}
+            <span class="muted">{{ current_user.email }}</span>
+            <form method="post" action="{{ url_for('logout') }}"><button class="button secondary" type="submit">Sign out</button></form>
+        {% else %}<a href="{{ url_for('login_page') }}">Sign in</a><a class="button" href="{{ url_for('register_page') }}">Create account</a>{% endif %}
+    </div>
+</nav></header>
+<main class="shell main">{% block content %}{% endblock %}</main>
+<script src="{{ url_for('static', path='tracker.js') }}" defer></script>
+</body>
+</html>

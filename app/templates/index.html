@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Explore learning paths | SmartReco{% endblock %}
+{% block content %}
+<section class="hero"><div class="eyebrow">Personalized learning marketplace</div><h1>Find the next skill worth your time.</h1><p>Explore practical courses from the catalog. SmartReco will learn from your journey and tailor recommendations as you browse.</p></section>
+{% if current_user %}
+<section class="recommendation-section">
+    <div class="section-heading"><div><div class="eyebrow">Your learning guide</div><h2>Recommended for you</h2></div>{% if recommendation %}<form method="post" action="{{ url_for('generate_recommendation_route') }}"><button class="button secondary" type="submit">Refresh guide</button></form>{% endif %}</div>
+    {% if recommendation_error %}<div class="error">Recommendation generation could not complete. Check the Mesh configuration and try again.</div>{% elif recommendation %}
+    <p class="recommendation-narrative">{{ recommendation.narrative }}</p>
+    <div class="recommendation-items">
+        {% for item in recommendation_items %}<article class="recommendation-item"><div class="category">{{ item.product.category }}</div><h3><a data-track="recommendation_click" data-product-id="{{ item.product.id }}" href="{{ url_for('product_detail', product_id=item.product.id) }}">{{ item.product.title }}</a></h3><p class="muted">{{ item.reason }}</p><span class="status">{{ item.product.difficulty }} · ${{ '%.2f'|format(item.product.price) }}</span><div class="recommendation-actions">{% if feedback_by_product.get(item.product.id) == 'save' %}<span class="status">Saved</span>{% else %}<form method="post" action="{{ url_for('recommendation_feedback', recommendation_id=recommendation.id, product_id=item.product.id) }}"><input type="hidden" name="action" value="save"><button class="button secondary" type="submit">Save</button></form>{% endif %}<form method="post" action="{{ url_for('recommendation_feedback', recommendation_id=recommendation.id, product_id=item.product.id) }}"><input type="hidden" name="action" value="dismiss"><button class="button danger" type="submit">Not for me</button></form></div></article>{% else %}<p class="muted">You dismissed the current suggestions. Continue exploring and we will refresh your guide.</p>{% endfor %}
+    </div>
+    <p class="status recommendation-meta">Updated after {{ recommendation.trigger_event_count }} meaningful activity events.</p>
+    {% else %}<p class="muted">Explore a few courses and searches first. Your personalized guide will appear after enough meaningful activity is collected.</p>{% endif %}
+</section>
+{% endif %}
+<div class="section-heading"><div><h2>Explore the catalog</h2><p class="muted">{{ products|length }} active courses</p></div></div>
+<form class="search-form" method="get" action="{{ url_for('home') }}"><label for="catalog-search">Search the catalog</label><div class="search-row"><input id="catalog-search" name="q" value="{{ search_query }}" placeholder="Try: agents, FastAPI, data" aria-label="Search courses"><button class="button" type="submit">Search</button></div></form>
+<section class="product-grid">
+{% for product in products %}<article class="product-card"><div class="category">{{ product.category }}</div><h3>{{ product.title }}</h3><p class="muted">{{ product.description }}</p><div class="card-footer"><span class="price">${{ '%.2f'|format(product.price) }}</span><a class="button" data-track="product_click" data-product-id="{{ product.id }}" href="{{ url_for('product_detail', product_id=product.id) }}">View course</a></div></article>
+{% else %}<div class="panel"><p>No courses are available yet.</p></div>{% endfor %}
+</section>
+{% endblock %}

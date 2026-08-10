@@ -1,0 +1,61 @@
+{% extends "base.html" %}
+{% block title %}Admin dashboard | SmartReco{% endblock %}
+{% block content %}
+<div class="section-heading">
+    <div>
+        <div class="eyebrow">Admin workspace</div>
+        <h1>Recommendation operations</h1>
+        <p class="muted">Monitor catalog readiness, behavioral signal volume, recommendation output, and learner feedback.</p>
+    </div>
+    <form method="post" action="{{ url_for('run_digest_now') }}"><button class="button secondary" type="submit">Run digest now</button></form>
+</div>
+
+{% if not mesh_configured %}<div class="error">Mesh API is not configured. Add MESH_API_KEY to `.env` before synchronizing products or generating recommendations.</div>{% endif %}
+
+<section class="metric-grid">
+    <article class="metric-card"><span class="status">Users</span><strong>{{ metrics.users }}</strong></article>
+    <article class="metric-card"><span class="status">Active courses</span><strong>{{ metrics.active_products }}</strong></article>
+    <article class="metric-card"><span class="status">Captured events</span><strong>{{ metrics.events }}</strong></article>
+    <article class="metric-card"><span class="status">Recommendations</span><strong>{{ metrics.recommendations }}</strong></article>
+    <article class="metric-card"><span class="status">Digest runs</span><strong>{{ metrics.digests }}</strong></article>
+</section>
+
+<section class="admin-actions">
+    <a class="panel action-panel" href="{{ url_for('admin_products') }}"><span class="eyebrow">Catalog</span><strong>Manage courses</strong><span class="muted">Create, archive, edit, and synchronize products.</span></a>
+    <a class="panel action-panel" href="{{ url_for('admin_events') }}"><span class="eyebrow">Signals</span><strong>Inspect activity</strong><span class="muted">Review recent product views, searches, clicks, and time spent.</span></a>
+    <a class="panel action-panel" href="{{ url_for('admin_recommendations') }}"><span class="eyebrow">Traceability</span><strong>Review recommendations</strong><span class="muted">Audit retrieval counts, selected products, models, and latency.</span></a>
+</section>
+
+<section class="dashboard-grid">
+    <div class="panel">
+        <h2>Catalog index status</h2>
+        <table class="admin-table compact-table"><thead><tr><th>Status</th><th>Courses</th></tr></thead><tbody>
+        {% for status, count in sync_status_rows %}<tr><td><strong>{{ status }}</strong></td><td>{{ count }}</td></tr>{% else %}<tr><td colspan="2">No active courses.</td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+    <div class="panel">
+        <h2>Top behavioral signals</h2>
+        <table class="admin-table compact-table"><thead><tr><th>Event</th><th>Count</th></tr></thead><tbody>
+        {% for event_type, count in event_type_rows %}<tr><td><strong>{{ event_type }}</strong></td><td>{{ count }}</td></tr>{% else %}<tr><td colspan="2">No behavior recorded yet.</td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+    <div class="panel">
+        <h2>Recommendation feedback</h2>
+        <table class="admin-table compact-table"><thead><tr><th>Action</th><th>Count</th></tr></thead><tbody>
+        {% for action, count in feedback_rows %}<tr><td><strong>{{ action }}</strong></td><td>{{ count }}</td></tr>{% else %}<tr><td colspan="2">No feedback recorded yet.</td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+    <div class="panel">
+        <h2>Proactive digest delivery</h2>
+        <table class="admin-table compact-table"><thead><tr><th>Status</th><th>Count</th></tr></thead><tbody>
+        {% for digest_status, count in digest_rows %}<tr><td><strong>{{ digest_status }}</strong></td><td>{{ count }}</td></tr>{% else %}<tr><td colspan="2">No digest runs yet.</td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+    <div class="panel">
+        <h2>Recent recommendations</h2>
+        <table class="admin-table compact-table"><thead><tr><th>User</th><th>Items</th><th>Events</th></tr></thead><tbody>
+        {% for recommendation in recent_recommendations %}<tr><td>{{ recommendation.user.email }}</td><td>{{ recommendation.items|length }}</td><td>{{ recommendation.trigger_event_count }}</td></tr>{% else %}<tr><td colspan="3">No recommendations generated yet.</td></tr>{% endfor %}
+        </tbody></table>
+    </div>
+</section>
+{% endblock %}

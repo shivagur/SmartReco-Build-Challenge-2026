@@ -1,0 +1,8 @@
+{% extends "base.html" %}
+{% block title %}Edit product | SmartReco{% endblock %}
+{% block content %}
+<a href="{{ url_for('admin_products') }}">Back to catalog admin</a>
+<section class="form-wrap panel"><div class="eyebrow">Catalog admin</div><h1>Edit course</h1><p class="muted">Saving changes marks the product pending and refreshes its Chroma embedding.</p>
+<form method="post" action="{{ url_for('edit_product', product_id=product.id) }}"><label for="title">Title</label><input id="title" name="title" value="{{ product.title }}" required><label for="description">Description</label><textarea id="description" name="description" required>{{ product.description }}</textarea><label for="category">Category</label><input id="category" name="category" value="{{ product.category }}" required><label for="difficulty">Difficulty</label><select id="difficulty" name="difficulty"><option {% if product.difficulty == 'Beginner' %}selected{% endif %}>Beginner</option><option {% if product.difficulty == 'Intermediate' %}selected{% endif %}>Intermediate</option><option {% if product.difficulty == 'Advanced' %}selected{% endif %}>Advanced</option></select><label for="price">Price</label><input id="price" name="price" type="number" min="0" step="0.01" value="{{ product.price }}"><label for="tags">Tags</label><input id="tags" name="tags" value="{{ product.tags }}"><button class="button" type="submit">Save and sync</button></form></section>
+{% endblock %}
+

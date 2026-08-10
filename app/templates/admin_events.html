@@ -1,0 +1,9 @@
+{% extends "base.html" %}
+{% block title %}Activity | SmartReco{% endblock %}
+{% block content %}
+<div class="section-heading"><div><div class="eyebrow">Behavioral signals</div><h1>Recent activity</h1><p class="muted">The latest events captured from authenticated browsing sessions.</p></div></div>
+<section class="panel"><table class="admin-table"><thead><tr><th>When</th><th>User</th><th>Event</th><th>Product</th><th>Search</th><th>Duration</th></tr></thead><tbody>
+{% for event in events %}<tr><td>{{ event.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td>{{ event.user.email }}</td><td><strong>{{ event.event_type }}</strong></td><td>{{ event.product.title if event.product else '-' }}</td><td>{{ event.search_query or '-' }}</td><td>{{ event.duration_seconds or '-' }}{% if event.duration_seconds %}s{% endif %}</td></tr>{% else %}<tr><td colspan="6">No events have been recorded yet.</td></tr>{% endfor %}
+</tbody></table></section>
+{% endblock %}
+
